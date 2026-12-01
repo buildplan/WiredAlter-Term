@@ -15,6 +15,10 @@ on:
       - '.github/workflows/auto-tag.yml'
   workflow_dispatch:
 
+concurrency:
+  group: docker-build
+  cancel-in-progress: false
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
@@ -205,10 +209,19 @@ jobs:
             exit 1
           fi
 
-          docker buildx imagetools create \
-            "${tag_args[@]}" \
-            "${IMAGE}@${AMD64_DIGEST}" \
-            "${IMAGE}@${ARM64_DIGEST}"
+          for attempt in 1 2 3; do
+            if docker buildx imagetools create \
+              "${tag_args[@]}" \
+              "${IMAGE}@${AMD64_DIGEST}" \
+              "${IMAGE}@${ARM64_DIGEST}"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "imagetools create failed (attempt ${attempt}/3), retrying in 5s..." >&2
+            sleep 5
+          done
 
       - name: Inspect multi-arch image
         env:
