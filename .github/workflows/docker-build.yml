@@ -100,7 +100,7 @@ jobs:
   # JOB 2B: BUILD ARM64 NATIVELY (No QEMU)
   build-arm64:
     needs: test
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
       packages: write
