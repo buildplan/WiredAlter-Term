@@ -55,7 +55,7 @@ COPY --from=docker:29.10.1-cli@sha256:6e26c5a09acc481245d6b50836f1f713c609e51ebc
 
 # Install Starship
 # renovate: datasource=github-releases depName=starship/starship
-ARG STARSHIP_VERSION=v1.27.0
+ARG STARSHIP_VERSION=v1.28.0
 RUN curl -sS https://raw.githubusercontent.com/starship/starship/${STARSHIP_VERSION}/install/install.sh | sh -s -- -y --version ${STARSHIP_VERSION}
 
 # Install Tailscale
