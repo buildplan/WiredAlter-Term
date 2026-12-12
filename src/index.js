@@ -9,7 +9,7 @@ import { dirname, join, relative, isAbsolute, basename } from 'path';
 import fs from 'fs';
 import session from 'express-session';
 import BetterSqlite3 from 'better-sqlite3';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import multer from 'multer';
 import compression from 'compression';
 import os from 'os';
@@ -747,13 +747,13 @@ io.on('connection', (socket) => {
         if (!proc) return;
         const safeCols = Math.max(1, Math.min(1000, sessionObj?.cols || cols || 80));
         const safeRows = Math.max(1, Math.min(1000, sessionObj?.rows || rows || 30));
-        try { proc.resize(safeCols, safeRows + 1); } catch (e) {}
+        try { proc.resize(safeCols, safeRows + 1); } catch (e) { }
         setTimeout(() => {
             const finalCols = sessionObj?.cols || safeCols;
             const finalRows = sessionObj?.rows || safeRows;
-            try { proc.resize(finalCols, finalRows); } catch (e) {}
+            try { proc.resize(finalCols, finalRows); } catch (e) { }
         }, 40);
-        exec(`tmux refresh-client -t "tab-${tabId}" 2>/dev/null`, () => {});
+        exec(`tmux refresh-client -t "tab-${tabId}" 2>/dev/null`, () => { });
     };
 
     const startPtyProcess = () => {
@@ -802,7 +802,7 @@ io.on('connection', (socket) => {
         // The PTY remains paused until e2ee:verify succeeds with fresh keys.
         if (!isEncryptedTab) {
             bindPtyOutput(sessionObj.ptyProcess, socket, e2ee);
-            try { sessionObj.ptyProcess.resume(); } catch (e) {}
+            try { sessionObj.ptyProcess.resume(); } catch (e) { }
             triggerTerminalRedraw(sessionObj.ptyProcess, initCols, initRows);
         } else {
             console.log(`[Tab ${tabId}] Holding PTY output until E2EE re-authentication completes.`);
@@ -965,7 +965,7 @@ io.on('connection', (socket) => {
             } else {
                 // Transition existing PTY to encrypted output listener and resume
                 bindPtyOutput(sessionObj.ptyProcess, socket, e2ee);
-                try { sessionObj.ptyProcess.resume(); } catch (e) {}
+                try { sessionObj.ptyProcess.resume(); } catch (e) { }
             }
 
             // Immediately force full-screen redraw for tmux/shell
@@ -1004,7 +1004,7 @@ io.on('connection', (socket) => {
                         resizePty(proc, parsed.cols, parsed.rows);
                         return;
                     }
-                } catch (e) {}
+                } catch (e) { }
                 proc.write(str);
                 touchSession();
             }
@@ -1073,7 +1073,7 @@ io.on('connection', (socket) => {
         if (sessionObj.socket === socket) {
             console.log(`[Tab ${tabId}] Disconnected (${reason}). Holding session for ${DISCONNECT_GRACE_MS / 1000}s grace period...`);
             // Pause PTY immediately upon disconnect to prevent leaking output or running unmonitored
-            try { sessionObj.ptyProcess.pause(); } catch (e) {}
+            try { sessionObj.ptyProcess.pause(); } catch (e) { }
 
             if (sessionObj.disconnectTimer) clearTimeout(sessionObj.disconnectTimer);
             sessionObj.disconnectTimer = setTimeout(() => {

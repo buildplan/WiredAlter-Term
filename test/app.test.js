@@ -32,6 +32,27 @@ describe('WiredAlter-Term Full Suite', () => {
         assert.strictEqual(typeof response.body.disablePin, 'boolean');
     });
 
+    it('GET /login should include Helmet security headers', async () => {
+        const response = await agent.get('/login');
+        assert.strictEqual(response.status, 200);
+        assert.strictEqual(response.headers['x-frame-options'], 'DENY');
+        assert.strictEqual(response.headers['x-content-type-options'], 'nosniff');
+        assert.strictEqual(response.headers['referrer-policy'], 'no-referrer');
+        assert.strictEqual(response.headers['strict-transport-security'], 'max-age=31536000; includeSubDomains');
+        assert.strictEqual(response.headers['cross-origin-embedder-policy'], undefined);
+        assert.strictEqual(response.headers['x-powered-by'], undefined);
+
+        const csp = response.headers['content-security-policy'];
+        assert.ok(csp, 'Content-Security-Policy header should be present');
+        assert.match(csp, /default-src 'self'/);
+        assert.match(csp, /connect-src 'self' ws: wss:/);
+        assert.match(csp, /script-src 'self' 'unsafe-eval' 'unsafe-inline'/);
+        assert.match(csp, /worker-src 'self' blob:/);
+        assert.match(csp, /style-src 'self' 'unsafe-inline'/);
+        assert.match(csp, /font-src 'self'/);
+        assert.match(csp, /img-src 'self' data:/);
+    });
+
     // --- 2. AUTHENTICATION LOGIC ---
 
     it('POST /verify-pin should reject WRONG pin', async () => {
