@@ -64,7 +64,7 @@ COPY --from=docker.io/tailscale/tailscale:v1.106.6@sha256:b6f00ab1c0a8423591e587
 RUN mkdir -p /var/lib/tailscale /var/run/tailscale && chown node:node /var/run/tailscale
 
 # Install NetBird
-COPY --from=docker.io/netbirdio/netbird:0.85.2@sha256:51e03e12652d24976bdb6655fc5acb9434700d8db109a54d6cdd3c7d7ae217c2 /usr/local/bin/netbird /usr/local/bin/netbird
+COPY --from=docker.io/netbirdio/netbird:0.86.0@sha256:7f81a50e7c72d5c5503316cf1515052519defda2a291794f52d3bc2b0bac32d7 /usr/local/bin/netbird /usr/local/bin/netbird
 RUN mkdir -p /var/lib/netbird /var/run/netbird /etc/netbird && chown node:node /var/run/netbird /var/lib/netbird /etc/netbird
 
 # Install asciinema
